@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>SafePet QR | Identificación Inteligente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js"></script>
+
+    <style>
+        :root { --primary: #4CAF50; --dark: #1a1a1a; --light: #f8f9fa; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #f5f7fa; color: var(--dark); line-height: 1.7; }
+
+        header {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://i.ibb.co/whhQShTb/foto-perro-placa.jpg') center/cover;
+            height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: white; padding: 0 20px;
+        }
+        header h1 { font-size: 3.5rem; margin: 15px 0; }
+        .btn { background: var(--primary); color: white; padding: 14px 35px; border-radius: 50px; text-decoration: none; font-weight: 600; display: inline-block; margin-top: 20px; }
+
+        nav { background: rgba(26,26,26,0.95); position: fixed; top: 0; width: 100%; z-index: 1000; padding: 15px 0; }
+        nav .container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; }
+        nav .logo { color: white; font-weight: 700; font-size: 1.6rem; text-decoration: none; display: flex; align-items: center; }
+        nav .logo img { width: 50px; margin-right: 10px; }
+
+        #registroBtn {
+            position: fixed; bottom: 25px; right: 25px; background: var(--primary); color: white; width: 60px; height: 60px; border-radius: 50%;
+            font-size: 1.8rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 25px rgba(76,175,80,0.4); cursor: pointer; z-index: 999;
+        }
+
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); overflow: auto; }
+        .modal-content { background: white; margin: 5% auto; padding: 30px; border-radius: 20px; max-width: 800px; position: relative; }
+        .close { position: absolute; top: 15px; right: 25px; font-size: 35px; cursor: pointer; color: #aaa; }
+        .close:hover { color: #000; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
+        .hidden { display: none; }
+
+        #qr-code { text-align: center; margin: 20px 0; }
+        #qr-code img { width: 180px; height: 180px; border: 2px solid #ddd; padding: 10px; border-radius: 12px; background: white; }
+
+        @media (max-width: 768px) { .form-row { grid-template-columns: 1fr; } #registroBtn { bottom: 15px; right: 15px; width: 55px; height: 55px; font-size: 1.6rem; } }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="container">
+            <a href="#" class="logo">
+                <img src="https://i.ibb.co/LdkjmJJs/Logo-Safe-Pet-QR.jpg" alt="Logo">
+                SafePet QR
+            </a>
+        </div>
+    </nav>
+
+    <header>
+        <h1>SafePet QR</h1>
+        <p>Placas inteligentes con QR dinámico</p>
+        <a href="#" class="btn">Explora</a>
+    </header>
+
+    <div id="registroBtn">
+        <i class="fas fa-paw"></i>
+    </div>
+
+    <div id="registroModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeRegistro()">&times;</span>
+            <h2 style="text-align:center;">Registro de Mascota</h2>
+            <form id="petForm">
+                <h3>Dueño</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombre *</label>
+                        <input type="text" id="dueñoNombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono *</label>
+                        <input type="tel" id="dueñoTelefono" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Correo *</label>
+                        <input type="email" id="dueñoCorreo" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Dirección *</label>
+                        <input type="text" id="dueñoDireccion" required>
+                    </div>
+                </div>
+
+                <h3>Mascota</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombre *</label>
+                        <input type="text" id="mascotaNombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo *</label>
+                        <select id="mascotaTipo" required onchange="toggleOtro('mascotaTipo', 'mascotaTipoOtro')">
+                            <option value="">Selecciona...</option>
+                            <option value="perro">Perro</option>
+                            <option value="gato">Gato</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                        <input type="text" id="mascotaTipoOtro" class="hidden" placeholder="Especifica">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Raza *</label>
+                        <select id="mascotaRaza" required onchange="toggleOtro('mascotaRaza', 'mascotaRazaOtro')">
+                            <option value="">Selecciona...</option>
+                            <option value="labrador">Labrador</option>
+                            <option value="pastor-aleman">Pastor Alemán</option>
+                            <option value="siames">Siamés</option>
+                            <option value="persa">Persa</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                        <input type="text" id="mascotaRazaOtro" class="hidden" placeholder="Especifica">
+                    </div>
+                    <div class="form-group">
+                        <label>Color *</label>
+                        <select id="mascotaColor" required onchange="toggleOtro('mascotaColor', 'mascotaColorOtro')">
+                            <option value="">Selecciona...</option>
+                            <option value="blanco">Blanco</option>
+                            <option value="negro">Negro</option>
+                            <option value="marron">Marrón</option>
+                            <option value="gris">Gris</option>
+                            <option value="multicolor">Multicolor</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                        <input type="text" id="mascotaColorOtro" class="hidden" placeholder="Especifica">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Edad (años) *</label>
+                        <input type="number" id="mascotaEdad" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Peso (kg) *</label>
+                        <input type="number" id="mascotaPeso" min="0" step="0.1" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Prescripciones</label>
+                    <textarea id="mascotaPrescripciones" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Observaciones</label>
+                    <textarea id="mascotaObservaciones" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Collar *</label>
+                    <select id="collarTipo" required>
+                        <option value="">Selecciona...</option>
+                        <option value="estandar">Estándar (S/ 30-35)</option>
+                        <option value="premium">Premium 3D (S/ 50+)</option>
+                    </select>
+                </div>
+
+                <div id="qr-code"></div>
+                <button type="button" class="btn" style="width:100%; margin-top:15px;" onclick="generateAndSend()">Generar QR + Word</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init();
+
+        // PEGA TU CONFIG DE FIREBASE AQUÍ
+        const firebaseConfig = {
+          apiKey: "AIzaSyBxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          authDomain: "safepetqr.firebaseapp.com",
+          projectId: "safepetqr",
+          storageBucket: "safepetqr.appspot.com",
+          messagingSenderId: "123456789",
+          appId: "1:123456789:web:abcdef1234567890"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        function openRegistro() {
+            document.getElementById('registroModal').style.display = 'block';
+        }
+
+        function closeRegistro() {
+            document.getElementById('registroModal').style.display = 'none';
+            document.getElementById('petForm').reset();
+            document.getElementById('qr-code').innerHTML = '';
+            document.querySelectorAll('.hidden').forEach(el => el.classList.add('hidden'));
+        }
+
+        function toggleOtro(selectId, inputId) {
+            const select = document.getElementById(selectId);
+            const input = document.getElementById(inputId);
+            if (select.value === 'otro') {
+                input.classList.remove('hidden');
+                input.required = true;
+            } else {
+                input.classList.add('hidden');
+                input.required = false;
+                input.value = '';
+            }
+        }
+
+        async function generateAndSend() {
+            const form = document.getElementById('petForm');
+            if (!form.checkValidity()) {
+                alert('Completa todos los campos obligatorios.');
+                return;
+            }
+
+            const data = {
+                dueñoNombre: document.getElementById('dueñoNombre').value,
+                dueñoTelefono: document.getElementById('dueñoTelefono').value,
+                dueñoCorreo: document.getElementById('dueñoCorreo').value,
+                dueñoDireccion: document.getElementById('dueñoDireccion').value,
+                mascotaNombre: document.getElementById('mascotaNombre').value,
+                mascotaTipo: document.getElementById('mascotaTipo').value === 'otro' ? document.getElementById('mascotaTipoOtro').value : document.getElementById('mascotaTipo').value,
+                mascotaRaza: document.getElementById('mascotaRaza').value === 'otro' ? document.getElementById('mascotaRazaOtro').value : document.getElementById('mascotaRaza').value,
+                mascotaColor: document.getElementById('mascotaColor').value === 'otro' ? document.getElementById('mascotaColorOtro').value : document.getElementById('mascotaColor').value,
+                mascotaEdad: document.getElementById('mascotaEdad').value,
+                mascotaPeso: document.getElementById('mascotaPeso').value,
+                mascotaPrescripciones: document.getElementById('mascotaPrescripciones').value,
+                mascotaObservaciones: document.getElementById('mascotaObservaciones').value,
+                collarTipo: document.getElementById('collarTipo').value,
+                fecha: new Date().toLocaleString('es-PE'),
+                id: Date.now().toString()
+            };
+
+            // GUARDAR EN FIREBASE
+            try {
+                await db.collection('mascotas').doc(data.id).set(data);
+            } catch (e) {
+                alert('Error al guardar: ' + e.message);
+                return;
+            }
+
+            // QR
+            const url = `https://tu-usuario.github.io/safepetqr/perfil.html?id=${data.id}`;
+            const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
+            document.getElementById('qr-code').innerHTML = `<img src="${qrImg}" alt="QR">`;
+
+            // WORD
+            const content = `SAFE PET QR\n\nDUEÑO: ${data.dueñoNombre}\nTEL: ${data.dueñoTelefono}\nMASCOTA: ${data.mascotaNombre}\nTIPO: ${data.mascotaTipo}\nID: ${data.id}\n\nESCANEA EL QR PARA VER DATOS`;
+            const blob = new Blob(['\ufeff' + content], { type: 'application/msword' });
+            saveAs(blob, `SafePetQR_${data.mascotaNombre}.docx`);
+
+            // WHATSAPP
+            const msg = encodeURIComponent(`Hola, quiero collar para ${data.mascotaNombre}. Adjunto Word.`);
+            window.open(`https://wa.me/51954148225?text=${msg}`, '_blank');
+
+            closeRegistro();
+        }
+
+        document.getElementById('registroBtn').onclick = openRegistro;
+        window.onclick = e => { if (e.target.className === 'modal') closeRegistro(); };
+    </script>
+</body>
+</html>

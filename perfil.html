@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><title>Perfil Mascota</title><style>body{font-family:Arial;margin:20px;}h1{color:#4CAF50;}</style></head>
+<body>
+<h1>Perfil de Mascota</h1>
+<div id="data">Cargando...</div>
+<script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js"></script>
+<script>
+const firebaseConfig = { /* MISMA CONFIG */ };
+firebase.initializeApp(firebaseConfig);
+const urlParams = new URLSearchParams(window.location.search);
+const id = urlParams.get('id');
+if (id) {
+  firebase.firestore().collection('mascotas').doc(id).get().then(doc => {
+    if (doc.exists) {
+      const d = doc.data();
+      document.getElementById('data').innerHTML = `
+        <p><strong>Dueño:</strong> ${d.dueñoNombre}</p>
+        <p><strong>Tel:</strong> ${d.dueñoTelefono}</p>
+        <p><strong>Mascota:</strong> ${d.mascotaNombre} (${d.mascotaTipo})</p>
+        <p><strong>Edad:</strong> ${d.mascotaEdad} años</p>
+      `;
+    }
+  });
+}
+</script>
+</body></html>

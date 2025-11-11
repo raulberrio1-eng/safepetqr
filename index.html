@@ -14,7 +14,7 @@
     <!-- AOS Animation Library -->
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet"/>
 
-    <!-- FileSaver para descargar archivos -->
+    <!-- Solo necesitamos esto para Word -->
     <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
 
     <style>
@@ -438,7 +438,6 @@
             padding: 10px;
             border-radius: 12px;
             background: white;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
         /* FOOTER */
@@ -651,4 +650,256 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label>Raza *</label>
-                        <s
+                        <select id="mascotaRaza" required onchange="toggleOtro('mascotaRaza', 'mascotaRazaOtro')">
+                            <option value="">Selecciona...</option>
+                            <option value="labrador">Labrador</option>
+                            <option value="pastor-aleman">Pastor Alemán</option>
+                            <option value="siames">Siamés</option>
+                            <option value="persa">Persa</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                        <input type="text" id="mascotaRazaOtro" class="hidden" placeholder="Especifica raza">
+                    </div>
+                    <div class="form-group">
+                        <label>Color *</label>
+                        <select id="mascotaColor" required onchange="toggleOtro('mascotaColor', 'mascotaColorOtro')">
+                            <option value="">Selecciona...</option>
+                            <option value="blanco">Blanco</option>
+                            <option value="negro">Negro</option>
+                            <option value="marron">Marrón</option>
+                            <option value="gris">Gris</option>
+                            <option value="multicolor">Multicolor</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                        <input type="text" id="mascotaColorOtro" class="hidden" placeholder="Especifica color">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Edad (años) *</label>
+                        <input type="number" id="mascotaEdad" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Peso (kg) *</label>
+                        <input type="number" id="mascotaPeso" min="0" step="0.1" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Prescripciones Médicas</label>
+                    <textarea id="mascotaPrescripciones" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Observaciones Adicionales</label>
+                    <textarea id="mascotaObservaciones" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Tipo de Collar *</label>
+                    <select id="collarTipo" required>
+                        <option value="">Selecciona...</option>
+                        <option value="estandar">Estándar (S/ 30-35)</option>
+                        <option value="premium">Premium 3D (S/ 50+)</option>
+                    </select>
+                </div>
+
+                <div id="qr-code"></div>
+                <button type="button" class="btn" style="width:100%; margin-top:15px;" onclick="generateAndSend()">Generar Word y Enviar por WhatsApp</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Equipo -->
+    <section id="equipo" style="background: #f8f9fa;">
+        <div class="container">
+            <h2 class="section-title" data-aos="fade-up">Nuestro Equipo</h2>
+            <div class="team-grid">
+                <div class="team-member" data-aos="fade-up" data-aos-delay="100">
+                    <img src="https://i.ibb.co/bj9zzd1X/Raul-Foto.jpg" alt="Raul">
+                    <h4>Raul Berrio</h4>
+                    <p><strong>Gerente General</strong></p>
+                    <p>Estrategia y visión</p>
+                </div>
+                <div class="team-member" data-aos="fade-up" data-aos-delay="200">
+                    <img src="https://i.ibb.co/Q3pBKKZf/Jorge-foto.jpg" alt="Jorge">
+                    <h4>Jorge Céspedes</h4>
+                    <p><strong>Marketing</strong></p>
+                    <p>Alianzas y campañas</p>
+                </div>
+                <div class="team-member" data-aos="fade-up" data-aos-delay="300">
+                    <img src="https://i.ibb.co/Xf9fhLtT/Cris-foto.jpg" alt="Cristian">
+                    <h4>Cristian Huamán</h4>
+                    <p><strong>Desarrollo Web</strong></p>
+                    <p>Plataforma digital</p>
+                </div>
+                <div class="team-member" data-aos="fade-up" data-aos-delay="400">
+                    <img src="https://i.ibb.co/kgLTYz6P/Frank-foto.jpg" alt="Ronald">
+                    <h4>Ronald Ramos</h4>
+                    <p><strong>Logística</strong></p>
+                    <p>Producción y distribución</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contacto -->
+    <section id="contacto">
+        <div class="container">
+            <h2 class="section-title" data-aos="fade-up">Contáctanos</h2>
+            <div style="text-align:center; max-width:600px; margin:0 auto;">
+                <p style="margin-bottom:30px;">Protege a tu mejor amigo con tecnología inteligente.</p>
+                <p><i class="fas fa-envelope"></i> info@safepetqr.com</p>
+                <p><i class="fas fa-phone"></i> +51 954 148 225</p>
+                <p><i class="fas fa-map-marker-alt"></i> Lima, Perú</p>
+                <a href="https://wa.me/51954148225" class="btn" style="margin-top:25px;" target="_blank">Escríbenos por WhatsApp</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 <strong>SafePet QR</strong> | Proyecto Académico - Ingeniería Industrial</p>
+        <p>Desarrollado con <i class="fas fa-heart" style="color:#e74c3c;"></i> en Lima, Perú</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 1000, once: true });
+
+        function openModal(type) {
+            document.getElementById('modal-' + type).style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(type) {
+            document.getElementById('modal-' + type).style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function openRegistro() {
+            document.getElementById('registroModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeRegistro() {
+            document.getElementById('registroModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            document.getElementById('petForm').reset();
+            document.getElementById('qr-code').innerHTML = '';
+            document.querySelectorAll('.hidden').forEach(el => el.classList.add('hidden'));
+        }
+
+        function toggleOtro(selectId, inputId) {
+            const select = document.getElementById(selectId);
+            const input = document.getElementById(inputId);
+            if (select.value === 'otro') {
+                input.classList.remove('hidden');
+                input.required = true;
+            } else {
+                input.classList.add('hidden');
+                input.required = false;
+                input.value = '';
+            }
+        }
+
+        // FUNCIÓN SIMPLE: GENERA WORD (.docx) + QR
+        function generateAndSend() {
+            const form = document.getElementById('petForm');
+            if (!form.checkValidity()) {
+                alert('Por favor, completa todos los campos obligatorios.');
+                return;
+            }
+
+            const data = {
+                dueñoNombre: document.getElementById('dueñoNombre').value,
+                dueñoTelefono: document.getElementById('dueñoTelefono').value,
+                dueñoCorreo: document.getElementById('dueñoCorreo').value,
+                dueñoDireccion: document.getElementById('dueñoDireccion').value,
+                mascotaNombre: document.getElementById('mascotaNombre').value,
+                mascotaTipo: document.getElementById('mascotaTipo').value === 'otro' ? document.getElementById('mascotaTipoOtro').value : document.getElementById('mascotaTipo').value,
+                mascotaRaza: document.getElementById('mascotaRaza').value === 'otro' ? document.getElementById('mascotaRazaOtro').value : document.getElementById('mascotaRaza').value,
+                mascotaColor: document.getElementById('mascotaColor').value === 'otro' ? document.getElementById('mascotaColorOtro').value : document.getElementById('mascotaColor').value,
+                mascotaEdad: document.getElementById('mascotaEdad').value,
+                mascotaPeso: document.getElementById('mascotaPeso').value,
+                mascotaPrescripciones: document.getElementById('mascotaPrescripciones').value,
+                mascotaObservaciones: document.getElementById('mascotaObservaciones').value,
+                collarTipo: document.getElementById('collarTipo').value
+            };
+
+            const id = btoa(JSON.stringify(data)).substring(0, 20);
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://safepetqr.com/perfil/${id}`;
+
+            // Mostrar QR
+            document.getElementById('qr-code').innerHTML = `<img src="${qrUrl}" alt="QR Code">`;
+
+            // Texto formateado para Word
+            const content = `
+SAFE PET QR - PERFIL DE MASCOTA
+
+=======================================
+INFORMACIÓN DEL DUEÑO
+=======================================
+Nombre: ${data.dueñoNombre}
+Teléfono: ${data.dueñoTelefono}
+Correo: ${data.dueñoCorreo}
+Dirección: ${data.dueñoDireccion}
+
+=======================================
+INFORMACIÓN DE LA MASCOTA
+=======================================
+Nombre: ${data.mascotaNombre}
+Tipo: ${data.mascotaTipo}
+Raza: ${data.mascotaRaza}
+Color: ${data.mascotaColor}
+Edad: ${data.mascotaEdad} años
+Peso: ${data.mascotaPeso} kg
+Prescripciones: ${data.mascotaPrescripciones || 'Ninguna'}
+Observaciones: ${data.mascotaObservaciones || 'Ninguna'}
+Collar: ${data.collarTipo}
+
+=======================================
+CÓDIGO QR (Escanea para ver perfil)
+=======================================
+[Ver QR en el navegador o adjunta esta imagen]
+
+Enlace directo: https://safepetqr.com/perfil/${id}
+            `.trim();
+
+            // Crear archivo .docx
+            const blob = new Blob(['\ufeff' + content], { 
+                type: 'application/msword;charset=utf-8' 
+            });
+
+            // Descargar
+            saveAs(blob, `SafePetQR_${data.mascotaNombre.replace(/\s+/g, '_')}.docx`);
+
+            // Abrir WhatsApp
+            setTimeout(() => {
+                const message = encodeURIComponent(
+                    `Hola, quiero un collar QR para mi mascota.\n\n` +
+                    `Dueño: ${data.dueñoNombre}\n` +
+                    `Mascota: ${data.mascotaNombre}\n` +
+                    `Collar: ${data.collarTipo}\n\n` +
+                    `Adjunto el archivo Word con todos los datos.`
+                );
+                window.open(`https://wa.me/51954148225?text=${message}`, '_blank');
+            }, 1000);
+        }
+
+        window.onclick = function(event) {
+            const modals = document.getElementsByClassName('modal');
+            for (let modal of modals) {
+                if (event.target == modal) {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                    if (modal.id === 'registroModal') {
+                        document.getElementById('petForm').reset();
+                        document.getElementById('qr-code').innerHTML = '';
+                    }
+                }
+            }
+        }
+
+        document.getElementById('registroBtn').addEventListener('click', openRegistro);
+    </script>
+</body>
+</html>
